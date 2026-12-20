@@ -4,8 +4,3 @@
 # For each module there is a corresponding module doc subdirectory.
 modules:
   - "lsst.ctrl.bps.parsl"
-  - "lsst.ctrl.bps.parsl.environment"
-  - "lsst.ctrl.bps.parsl.sites"
-  - "lsst.ctrl.bps.parsl.sites.nersc"
-  - "lsst.ctrl.bps.parsl.sites.princeton"
-  - "lsst.ctrl.bps.parsl.sites.slac"
