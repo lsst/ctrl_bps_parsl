@@ -271,6 +271,9 @@ class ParslWorkflow(BaseWmsWorkflow):
             # These get done outside of parsl
             return None
         job = self.jobs[name]
+        if job.future is not None:
+            # Another child has queued this job and everything before it.
+            return job.future
         inputs = [self.execute(parent) for parent in self.parents[name]]
         executors = self.parsl_config.executors
         if len(executors) > 1:
@@ -301,7 +304,9 @@ class ParslWorkflow(BaseWmsWorkflow):
 
     def restart(self):
         """Restart the workflow after interruption."""
-        self.parsl_config.memoizer.checkpoint_files = parsl.utils.get_last_checkpoint()
+        self.parsl_config.memoizer.checkpoint_files = parsl.utils.get_last_checkpoint(
+            self.parsl_config.run_dir
+        )
         self.load_dfk()
 
     def shutdown(self):

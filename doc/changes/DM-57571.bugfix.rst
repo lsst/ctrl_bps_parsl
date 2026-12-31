@@ -1,0 +1,1 @@
+Made ``bps restart`` look for checkpoints in the ``run_dir`` of the site.
