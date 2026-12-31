@@ -304,7 +304,9 @@ class ParslWorkflow(BaseWmsWorkflow):
 
     def restart(self):
         """Restart the workflow after interruption."""
-        self.parsl_config.memoizer.checkpoint_files = parsl.utils.get_last_checkpoint()
+        self.parsl_config.memoizer.checkpoint_files = parsl.utils.get_last_checkpoint(
+            self.parsl_config.run_dir
+        )
         self.load_dfk()
 
     def shutdown(self):

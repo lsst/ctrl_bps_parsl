@@ -87,8 +87,9 @@ def make_workflow():
 
 
 def test_restart_calls_get_last_checkpoint():
-    """restart() must call parsl.utils.get_last_checkpoint()."""
-    workflow, _ = make_workflow()
+    """restart() must look for checkpoints in the run directory of the site."""
+    workflow, mock_parsl_config = make_workflow()
+    mock_parsl_config.run_dir = "parsl_runinfo"
 
     with (
         patch("parsl.utils.get_last_checkpoint", return_value="/runinfo/000/tasks.pkl") as mock_glc,
@@ -97,7 +98,7 @@ def test_restart_calls_get_last_checkpoint():
     ):
         workflow.restart()
 
-    mock_glc.assert_called_once_with()
+    mock_glc.assert_called_once_with("parsl_runinfo")
 
 
 def test_restart_checkpoint_files_set_when_checkpoint_exists():
