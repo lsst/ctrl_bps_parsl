@@ -162,6 +162,33 @@ def test_restart_does_not_call_initialize_jobs():
 
 
 # ---------------------------------------------------------------------------
+# execute()
+# ---------------------------------------------------------------------------
+
+
+def test_execute_visits_each_dependency_once():
+    """The number of visits grows with the dependencies, not the paths."""
+    workflow, mock_parsl_config = make_workflow()
+    mock_parsl_config.executors = [MagicMock(label="local")]
+    workflow.apps = {"local": MagicMock()}
+    width, depth = 3, 5
+    for level in range(depth):
+        for i in range(width):
+            job = MagicMock(future=None)
+            job.get_future.side_effect = lambda *args, job=job: setattr(job, "future", job.name) or job.future
+            workflow.jobs[f"{level}_{i}"] = job
+            workflow.parents[f"{level}_{i}"] = [f"{level - 1}_{j}" for j in range(width)] if level else []
+
+    with patch.object(ParslWorkflow, "execute", autospec=True, side_effect=ParslWorkflow.execute) as execute:
+        for i in range(width):
+            workflow.execute(f"{depth - 1}_{i}")
+
+    assert execute.call_count == width + width**2 * (depth - 1)
+    for job in workflow.jobs.values():
+        job.get_future.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
 # load_dfk()
 # ---------------------------------------------------------------------------
 

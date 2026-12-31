@@ -271,6 +271,9 @@ class ParslWorkflow(BaseWmsWorkflow):
             # These get done outside of parsl
             return None
         job = self.jobs[name]
+        if job.future is not None:
+            # Another child has queued this job and everything before it.
+            return job.future
         inputs = [self.execute(parent) for parent in self.parents[name]]
         executors = self.parsl_config.executors
         if len(executors) > 1:
